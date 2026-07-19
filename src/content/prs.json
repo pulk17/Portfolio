@@ -1,0 +1,29 @@
+{
+  "_howToAdd": "Append an object to `merged`. Only `title`, `repo`, `number`, `url` are required. Redeploy and it appears.",
+  "merged": [
+    { "title": "Artifact uploads & RBAC", "repo": "CCExtractor/sample-platform", "number": 1094, "url": "https://github.com/CCExtractor/sample-platform/pull/1094" },
+    { "title": "API · foundation", "repo": "CCExtractor/sample-platform", "number": 1130, "url": "https://github.com/CCExtractor/sample-platform/pull/1130" },
+    { "title": "API · auth", "repo": "CCExtractor/sample-platform", "number": 1131, "url": "https://github.com/CCExtractor/sample-platform/pull/1131" },
+    { "title": "API · status & runs", "repo": "CCExtractor/sample-platform", "number": 1132, "url": "https://github.com/CCExtractor/sample-platform/pull/1132" },
+    { "title": "API · samples", "repo": "CCExtractor/sample-platform", "number": 1133, "url": "https://github.com/CCExtractor/sample-platform/pull/1133" },
+    { "title": "API · results & baselines", "repo": "CCExtractor/sample-platform", "number": 1134, "url": "https://github.com/CCExtractor/sample-platform/pull/1134" },
+    { "title": "API · errors, logs, OpenAPI", "repo": "CCExtractor/sample-platform", "number": 1135, "url": "https://github.com/CCExtractor/sample-platform/pull/1135" },
+    { "title": "API · test artifacts", "repo": "CCExtractor/sample-platform", "number": 1141, "url": "https://github.com/CCExtractor/sample-platform/pull/1141" },
+    { "title": "API · NG endpoints", "repo": "CCExtractor/sample-platform", "number": 1160, "url": "https://github.com/CCExtractor/sample-platform/pull/1160" },
+    { "title": "API · files & accounts", "repo": "CCExtractor/sample-platform", "number": 1170, "url": "https://github.com/CCExtractor/sample-platform/pull/1170" },
+    { "title": "Web · scaffold", "repo": "CCExtractor/sample-platform", "number": 1196, "url": "https://github.com/CCExtractor/sample-platform/pull/1196" },
+    { "title": "Web · api client", "repo": "CCExtractor/sample-platform", "number": 1197, "url": "https://github.com/CCExtractor/sample-platform/pull/1197" },
+    { "title": "Web · auth", "repo": "CCExtractor/sample-platform", "number": 1198, "url": "https://github.com/CCExtractor/sample-platform/pull/1198" },
+    { "title": "Web · runs", "repo": "CCExtractor/sample-platform", "number": 1199, "url": "https://github.com/CCExtractor/sample-platform/pull/1199" },
+    { "title": "Web · tests", "repo": "CCExtractor/sample-platform", "number": 1200, "url": "https://github.com/CCExtractor/sample-platform/pull/1200" },
+    { "title": "Web · samples", "repo": "CCExtractor/sample-platform", "number": 1201, "url": "https://github.com/CCExtractor/sample-platform/pull/1201" },
+    { "title": "Web · admin", "repo": "CCExtractor/sample-platform", "number": 1202, "url": "https://github.com/CCExtractor/sample-platform/pull/1202" },
+    { "title": "Web · shell", "repo": "CCExtractor/sample-platform", "number": 1203, "url": "https://github.com/CCExtractor/sample-platform/pull/1203" },
+    { "title": "Web · deploy", "repo": "CCExtractor/sample-platform", "number": 1204, "url": "https://github.com/CCExtractor/sample-platform/pull/1204" }
+  ],
+  "stack": [
+    "19 merged PRs: a 9-PR REST API (auth, RBAC, OpenAPI, artifacts) and a 9-PR web console on top of it",
+    "SonarQube clean on every merged change",
+    "Qualification-phase security review: rate-limit bypasses and IP-spoofing vectors found and reported"
+  ]
+}

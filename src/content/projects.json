@@ -1,0 +1,41 @@
+{
+  "_howToAdd": "Append an object to `projects`. Fields: name, spec (one-line what it is), evidence (one measured/true fact), pitch (2-3 sentence hover story for recruiters), stack, url, status.",
+  "projects": [
+    {
+      "name": "Band-Former",
+      "spec": "Audio → guitar tab: source separation, transcription, C++ fingering solver",
+      "evidence": "Full pipeline runs locally end-to-end; solver picks playable fingerings, not just notes",
+      "pitch": "Feed it a song, get guitar tab a human can actually play. ML separates the guitar from the mix and transcribes the notes; then a C++ optimization solver — the hard part — searches fretboard positions for fingerings real hands can reach. Signal processing, ML, and systems code in one pipeline.",
+      "stack": ["Python", "C++", "FastAPI"],
+      "url": "https://github.com/pulk17/Band-Former",
+      "status": "in progress"
+    },
+    {
+      "name": "k8n",
+      "spec": "Visual Kubernetes editor — draw the cluster, get the YAML",
+      "evidence": "Go/Gin API + Next.js/React Flow graph editor",
+      "pitch": "Kubernetes configuration is powerful and famously hostile. k8n turns it into a diagram: drag nodes, connect services, and it emits valid manifests — which meant reading the actual Kubernetes API spec deeply enough to draw it. Go backend, React Flow front end.",
+      "stack": ["Go", "TypeScript", "React Flow"],
+      "url": "https://github.com/pulk17/k8n",
+      "status": "shipped"
+    },
+    {
+      "name": "Undercover",
+      "spec": "Real-time multiplayer social deduction game",
+      "evidence": "Deployed; live rooms over Socket.IO",
+      "pitch": "A party game where every player's screen must agree within milliseconds or the fun dies. Live rooms, reconnection handling, and server-authoritative state over Socket.IO — deployed and played by real groups, which is where realtime bugs actually surface.",
+      "stack": ["TypeScript", "Socket.IO"],
+      "url": "https://github.com/pulk17/undercover-game",
+      "status": "deployed"
+    },
+    {
+      "name": "Termi-Sec-Ops",
+      "spec": "DevSecOps scanning platform driven from the terminal",
+      "evidence": "Aggregates scanners into one pipeline verdict",
+      "pitch": "Security tooling sprawls; verdicts shouldn't. This orchestrates multiple scanners in Docker and reduces their noise to a single pass/fail a CI pipeline can act on — the same 'one honest verdict' philosophy as the GSoC platform, applied to security.",
+      "stack": ["TypeScript", "Docker"],
+      "url": "https://github.com/pulk17/Termi-Sec-Ops",
+      "status": "shipped"
+    }
+  ]
+}

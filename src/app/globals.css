@@ -1,0 +1,214 @@
+@import "tailwindcss";
+
+@theme {
+  /* ── THE INSTRUMENT · palette ─────────────────────────────── */
+  --color-void: #060809;
+  --color-panel: #0b0f12;
+  --color-panel-2: #0e1418;
+  --color-line: #1a2126;
+  --color-line-2: #232c33;
+  --color-bone: #e7eaea;
+  --color-dim: #8a959c;
+  --color-graphite: #3a4147;
+  --color-signal: #8fe8ff;
+  --color-signal-dim: #4a7c8c;
+  --color-bid: #3fdc97;
+  --color-ask: #ff5757;
+  --color-amber: #ffb454;
+
+  /* ── type ─────────────────────────────────────────────────── */
+  --font-display: var(--font-clash), system-ui, sans-serif;
+  --font-sans: var(--font-gsans), system-ui, sans-serif;
+  --font-mono: var(--font-jbmono), ui-monospace, monospace;
+
+  --animate-blink: blink 1.1s step-end infinite;
+  --animate-tick: tick 0.35s ease-out;
+
+  @keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0; }
+  }
+  @keyframes tick {
+    0% { transform: translateY(0.35em); opacity: 0; }
+    100% { transform: translateY(0); opacity: 1; }
+  }
+}
+
+:root {
+  color-scheme: dark;
+}
+
+html {
+  background: var(--color-void);
+  scrollbar-color: var(--color-graphite) var(--color-void);
+}
+
+body {
+  background: var(--color-void);
+  color: var(--color-bone);
+  font-family: var(--font-sans);
+  overflow-x: hidden;
+}
+
+::selection {
+  background: var(--color-signal);
+  color: var(--color-void);
+}
+
+/* numbers are always tabular — measurements don't wobble */
+.tabular, .font-mono {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── instrument chrome ──────────────────────────────────────── */
+.hud-label {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-dim);
+}
+
+.glow-signal {
+  text-shadow: 0 0 24px rgba(143, 232, 255, 0.45), 0 0 64px rgba(143, 232, 255, 0.18);
+}
+.glow-bid {
+  text-shadow: 0 0 20px rgba(63, 220, 151, 0.4);
+}
+.glow-ask {
+  text-shadow: 0 0 20px rgba(255, 87, 87, 0.4);
+}
+
+.rule {
+  border-color: var(--color-line);
+}
+
+/* annotation voice — the lab notebook margin note */
+.annotation {
+  font-family: var(--font-mono);
+  color: var(--color-amber);
+  font-size: 0.8125rem;
+}
+.annotation::before {
+  content: "// ";
+  opacity: 0.7;
+}
+
+/* fine grid backdrop for panel sections */
+.grid-fine {
+  background-image:
+    linear-gradient(to right, rgba(26, 33, 38, 0.55) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(26, 33, 38, 0.55) 1px, transparent 1px);
+  background-size: 56px 56px;
+}
+
+/* vignette that pools the fog toward edges */
+.vignette {
+  background: radial-gradient(ellipse 120% 90% at 50% 40%, transparent 55%, rgba(4, 6, 7, 0.85) 100%);
+}
+
+/* ── target cursor (ported from react-bits, MIT) ────────────── */
+@media (pointer: fine) {
+  body.has-target-cursor,
+  body.has-target-cursor * {
+    cursor: none !important;
+  }
+}
+
+.target-cursor-wrapper {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  z-index: 9999;
+  will-change: transform;
+}
+.target-cursor-dot {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  will-change: transform;
+  box-shadow: 0 0 8px rgba(143, 232, 255, 0.7);
+}
+.target-cursor-corner {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 11px;
+  height: 11px;
+  border: 2px solid;
+  will-change: transform;
+}
+.corner-tl {
+  transform: translate(-150%, -150%);
+  border-right: none;
+  border-bottom: none;
+}
+.corner-tr {
+  transform: translate(50%, -150%);
+  border-left: none;
+  border-bottom: none;
+}
+.corner-br {
+  transform: translate(50%, 50%);
+  border-left: none;
+  border-top: none;
+}
+.corner-bl {
+  transform: translate(-150%, 50%);
+  border-right: none;
+  border-top: none;
+}
+
+/* ── spotlight card (ported from react-bits, MIT) ───────────── */
+.card-spotlight {
+  position: relative;
+  overflow: hidden;
+}
+.card-spotlight::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.45s ease;
+  background: radial-gradient(
+    circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
+    var(--spotlight-color, rgba(143, 232, 255, 0.1)),
+    transparent 78%
+  );
+}
+.card-spotlight:hover::before,
+.card-spotlight:focus-within::before {
+  opacity: 1;
+}
+
+/* same drift without the centering offset — safe on SVG groups */
+@keyframes drift {
+  0%, 100% { transform: translate(0px, 0px); }
+  30% { transform: translate(2px, -4px); }
+  65% { transform: translate(-2px, 3px); }
+}
+
+/* slow organic drift for universe words — includes the centering translate */
+@keyframes floaty {
+  0%, 100% { transform: translate(-50%, -50%) translate(0px, 0px); }
+  28% { transform: translate(-50%, -50%) translate(2.5px, -4px); }
+  62% { transform: translate(-50%, -50%) translate(-2px, 3px); }
+  84% { transform: translate(-50%, -50%) translate(1px, -1.5px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
