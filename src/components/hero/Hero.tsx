@@ -1,14 +1,11 @@
 "use client";
 
-import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { LEVELS, Tape, tickToPrice, type Side } from "@/lib/market";
-import type { HoverInfo } from "./TapeScene";
+import Terrain, { type HoverInfo } from "./Terrain";
 import { blip } from "@/lib/sound";
 
-const TapeScene = dynamic(() => import("./TapeScene"), { ssr: false });
-const TapeMobile = dynamic(() => import("./TapeMobile"), { ssr: false });
 
 const ENGINE_BUDGET = 8_910_000; // PitchFork's measured msg/s
 
@@ -29,21 +26,18 @@ export default function Hero({ merges = [] }: { merges?: string[] }) {
   const pausedRef = useRef(false);
   const [speedSlider, setSpeedSlider] = useState(0); // 0..100 log scale
   const [paused, setPaused] = useState(false);
-  const [mode, setMode] = useState<"3d" | "2d" | null>(null);
   const [hover, setHover] = useState<HoverInfo | null>(null);
   const [coldStart, setColdStart] = useState<number | null>(null);
   const [log, setLog] = useState<LogLine[]>([]);
   const seenFills = useRef(new Set<number>());
-  // offscreen → stop the WebGL loop, the 2D loop and the HUD ticker entirely
+  // offscreen → stop the terrain loop and the HUD ticker entirely
   const sectionRef = useRef<HTMLElement>(null);
-  const [onScreen, setOnScreen] = useState(true);
   const onScreenRef = useRef(true);
   useEffect(() => {
     const el = sectionRef.current;
     if (!el) return;
     const io = new IntersectionObserver(([e]) => {
       onScreenRef.current = e.isIntersecting;
-      setOnScreen(e.isIntersecting);
     });
     io.observe(el);
     return () => io.disconnect();
@@ -64,31 +58,10 @@ export default function Hero({ merges = [] }: { merges?: string[] }) {
     setLog((lines) => [...lines.slice(-3), { id: Date.now() + Math.random(), text, tone }]);
   }, []);
 
-  /* choose renderer once, client-side */
+  /* cold start: time from navigation to the first interactive frame */
   useEffect(() => {
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const wide = window.matchMedia("(min-width: 768px)").matches;
-    let gl = false;
-    try {
-      const c = document.createElement("canvas");
-      gl = !!(c.getContext("webgl2") || c.getContext("webgl"));
-    } catch {
-      gl = false;
-    }
-    // ≤2 cores or ≤2 GB: the 2D tape, no WebGL at all
-    const nav = navigator as Navigator & { deviceMemory?: number };
-    const weak = (nav.hardwareConcurrency ?? 8) <= 2 || (nav.deviceMemory ?? 8) <= 2;
-    const go = () => {
-      setMode(wide && gl && !reduced && !weak ? "3d" : "2d");
-      setColdStart(Math.round(performance.now()));
-    };
-    // let the copy paint first; the three.js chunk downloads when the main thread is idle
-    if (typeof window.requestIdleCallback === "function") {
-      const id = window.requestIdleCallback(go, { timeout: 1200 });
-      return () => window.cancelIdleCallback(id);
-    }
-    const setup = window.setTimeout(go, 200);
-    return () => window.clearTimeout(setup);
+    const id = window.setTimeout(() => setColdStart(Math.round(performance.now())), 0);
+    return () => window.clearTimeout(id);
   }, []);
 
   useEffect(() => {
@@ -175,18 +148,14 @@ export default function Hero({ merges = [] }: { merges?: string[] }) {
     <section ref={sectionRef} className="relative h-[100svh] min-h-[640px] overflow-hidden" id="top">
       {/* scene */}
       <div className="absolute inset-0 cursor-crosshair">
-        {mode === "3d" && (
-          <TapeScene
-            tape={tape}
-            speedRef={speedRef}
-            paused={pausedRef}
-            onHover={setHover}
-            onPick={onPick}
-            quality="high"
-            active={onScreen}
-          />
-        )}
-        {mode === "2d" && <TapeMobile tape={tape} speedRef={speedRef} paused={pausedRef} active={onScreenRef} />}
+        <Terrain
+          tape={tape}
+          speedRef={speedRef}
+          paused={pausedRef}
+          active={onScreenRef}
+          onHover={setHover}
+          onPick={onPick}
+        />
       </div>
       <div className="pointer-events-none absolute inset-0 vignette" />
       {/* scrim: the copy must read no matter what the tape is doing */}

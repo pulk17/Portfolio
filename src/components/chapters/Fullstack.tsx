@@ -7,7 +7,7 @@ const STACKS = [
   {
     name: "this site",
     detail:
-      "Next.js 16 · React Three Fiber · edge API routes · scroll-driven canvas — the trajectory line you're following is drawn per-frame from your scrollbar",
+      "Next.js 16 · canvas-rendered order-book terrain · edge API routes · scroll-driven canvas — the trajectory line you're following is drawn per-frame from your scrollbar",
   },
   {
     name: "sample-platform (GSoC)",

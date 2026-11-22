@@ -9,7 +9,9 @@
 
 import { useEffect, useRef } from "react";
 
-export default function Noise({ patternAlpha = 11 }: { patternAlpha?: number }) {
+// grain only ever adds light, so its alpha is how much the blacks lift toward grey —
+// keep it low; fine grain (1.5x) reads as texture, coarse grain reads as a grey film
+export default function Noise({ patternAlpha = 6 }: { patternAlpha?: number }) {
   const layer = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -34,7 +36,7 @@ export default function Noise({ patternAlpha = 11 }: { patternAlpha?: number }) 
         ref={layer}
         className="absolute -inset-[160px]"
         style={{
-          backgroundSize: "480px 480px", // 3x upscale ≈ the old 512→viewport grain size
+          backgroundSize: "240px 240px",
           imageRendering: "pixelated",
           animation: "grain 0.4s steps(1) infinite",
           willChange: "transform",

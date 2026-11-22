@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 const DECISIONS: [string, string][] = [
   ["Next.js 16 + TypeScript", "server components everywhere text lives; client islands only where pixels move"],
   ["the trajectory", "one fixed 2D canvas draws the 2023→now line from your scroll position — chapters stay ordinary DOM, the canvas only ever draws the connective tissue"],
-  ["React Three Fiber + drei", "the hero book: four instanced meshes (dark bodies + neon caps) and a 1,200-particle GPU pool — a handful of draw calls total"],
+  ["Canvas 2D", "the hero terrain: the live book frozen into a ridgeline every 120ms, ~480 wind particles bucketed between ridges so nearer ones occlude them — no WebGL"],
   ["custom GLSL", "order flights animate entirely in the vertex shader — the CPU only writes spawn attributes"],
   ["GSAP ScrollTrigger + Lenis", "scroll chapters and the latency story; killed on prefers-reduced-motion"],
   ["react-bits (MIT)", "target cursor, film grain, decrypt-reveal and spotlight cards are ported from David Haz's open-source collection — good instruments get borrowed, then credited"],
