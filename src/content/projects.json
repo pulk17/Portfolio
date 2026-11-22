@@ -3,19 +3,41 @@
   "projects": [
     {
       "name": "Band-Former",
-      "spec": "Audio → guitar tab: source separation, transcription, C++ fingering solver",
-      "evidence": "Full pipeline runs locally end-to-end; solver picks playable fingerings, not just notes",
-      "pitch": "Feed it a song, get guitar tab a human can actually play. ML separates the guitar from the mix and transcribes the notes; then a C++ optimization solver — the hard part — searches fretboard positions for fingerings real hands can reach. Signal processing, ML, and systems code in one pipeline.",
-      "stack": ["Python", "C++", "FastAPI"],
+      "spec": "Audio → playable guitar tab: separation, beats, transcription, chords, fingering",
+      "evidence": "Six-stage GPU pipeline (HTDemucs separation → transcription → chord recognition) ending in a fingering pass that outputs tab a hand can reach",
+      "pitch": "Feed it a song, get guitar tab a human can actually play. The pipeline isolates the guitar, tracks the beat, transcribes notes and chords, then works out key, capo and a fingering a guitarist's hand can actually reach — the hard part. An earlier C++ tab engine prototyped the solver; the shipping pipeline is Python on PyTorch.",
+      "stack": [
+        "Python",
+        "PyTorch",
+        "C++ (prototype)"
+      ],
       "url": "https://github.com/pulk17/Band-Former",
       "status": "in progress"
+    },
+    {
+      "name": "Job Radar",
+      "spec": "New-grad & intern roles across India and Singapore, filtered to what a 2027 grad can actually apply to",
+      "evidence": "213 companies tracked, 165 scanned live via 10+ ATS adapters (Greenhouse, Lever, Workday, Ashby…) every 30 min",
+      "pitch": "Reads real hiring systems instead of job boards, then reads each job description to keep only roles asking 0 years — with the evidence quoted. Installable on phones with Web Push alerts (encryption checked against the RFC 8291 test vector), swipe-to-shortlist and an application pipeline. Runs 24/7 for $0 on Vercel + Turso + GitHub Actions.",
+      "stack": [
+        "TypeScript",
+        "Next.js",
+        "libSQL",
+        "Web Push"
+      ],
+      "url": "https://github.com/pulk17/job-radar",
+      "status": "deployed"
     },
     {
       "name": "k8n",
       "spec": "Visual Kubernetes editor — draw the cluster, get the YAML",
       "evidence": "Go/Gin API + Next.js/React Flow graph editor",
       "pitch": "Kubernetes configuration is powerful and famously hostile. k8n turns it into a diagram: drag nodes, connect services, and it emits valid manifests — which meant reading the actual Kubernetes API spec deeply enough to draw it. Go backend, React Flow front end.",
-      "stack": ["Go", "TypeScript", "React Flow"],
+      "stack": [
+        "Go",
+        "TypeScript",
+        "React Flow"
+      ],
       "url": "https://github.com/pulk17/k8n",
       "status": "shipped"
     },
@@ -24,7 +46,10 @@
       "spec": "Real-time multiplayer social deduction game",
       "evidence": "Deployed; live rooms over Socket.IO",
       "pitch": "A party game where every player's screen must agree within milliseconds or the fun dies. Live rooms, reconnection handling, and server-authoritative state over Socket.IO — deployed and played by real groups, which is where realtime bugs actually surface.",
-      "stack": ["TypeScript", "Socket.IO"],
+      "stack": [
+        "TypeScript",
+        "Socket.IO"
+      ],
       "url": "https://github.com/pulk17/undercover-game",
       "status": "deployed"
     },
@@ -33,7 +58,10 @@
       "spec": "DevSecOps scanning platform driven from the terminal",
       "evidence": "Aggregates scanners into one pipeline verdict",
       "pitch": "Security tooling sprawls; verdicts shouldn't. This orchestrates multiple scanners in Docker and reduces their noise to a single pass/fail a CI pipeline can act on — the same 'one honest verdict' philosophy as the GSoC platform, applied to security.",
-      "stack": ["TypeScript", "Docker"],
+      "stack": [
+        "TypeScript",
+        "Docker"
+      ],
       "url": "https://github.com/pulk17/Termi-Sec-Ops",
       "status": "shipped"
     }

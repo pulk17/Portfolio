@@ -5,6 +5,7 @@ import "./globals.css";
 import Instrument from "@/components/instrument/Instrument";
 import Noise from "@/components/fx/Noise";
 import TargetCursor from "@/components/fx/TargetCursor";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 
 const clash = localFont({
   src: "../fonts/ClashDisplay-Variable.woff2",
@@ -33,7 +34,7 @@ export const metadata: Metadata = {
     template: "%s · Pulkit Chauhan",
   },
   description:
-    "Systems engineer. NASDAQ ITCH order book engine at 8.9M msg/s, sub-microsecond tails, honest null results. C++, low latency, Codeforces Candidate Master, GSoC @ CCExtractor.",
+    "Systems engineer. NASDAQ ITCH order book engine at 8.9M msg/s, sub-microsecond tails, honest null results. C++, low latency, upstream contributor to ClickHouse, Boost, OpenCV and microsoft/STL, Codeforces Candidate Master, GSoC @ CCExtractor.",
   keywords: [
     "Pulkit Chauhan",
     "pulk1t",
@@ -43,13 +44,15 @@ export const metadata: Metadata = {
     "quant developer",
     "systems engineer",
     "NASDAQ ITCH",
+    "ClickHouse",
+    "open source",
     "competitive programming",
   ],
   authors: [{ name: "Pulkit Chauhan", url: "https://github.com/pulk17" }],
   openGraph: {
     title: "Pulkit Chauhan — Proof over promises.",
     description:
-      "Order book engine at 8.9M msg/s · p99.9 hunted from 2,646ns to 825ns · Codeforces Candidate Master in 19 contests · null results reported anyway.",
+      "Order book engine at 8.9M msg/s · p99.9 hunted from 2,646ns to 825ns · merged into ClickHouse, Boost & OpenCV · Codeforces Candidate Master.",
     url: "https://pulk1t.vercel.app",
     siteName: "Pulkit Chauhan",
     type: "website",
@@ -84,6 +87,7 @@ export default function RootLayout({
         <Noise />
         <TargetCursor />
         <Instrument />
+        <SpeedInsights />
       </body>
     </html>
   );

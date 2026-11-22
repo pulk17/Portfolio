@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { LEVELS, Tape, tickToPrice, type Side } from "@/lib/market";
 import type { HoverInfo } from "./TapeScene";
+import { blip } from "@/lib/sound";
 
 const TapeScene = dynamic(() => import("./TapeScene"), { ssr: false });
 const TapeMobile = dynamic(() => import("./TapeMobile"), { ssr: false });
@@ -19,10 +20,10 @@ const SPEED_MAX = 16;
 interface LogLine {
   id: number;
   text: string;
-  tone: "rest" | "fill";
+  tone: "rest" | "fill" | "merge";
 }
 
-export default function Hero() {
+export default function Hero({ merges = [] }: { merges?: string[] }) {
   const tape = useMemo(() => new Tape(0x17c0ffee), []);
   const speedRef = useRef(REPLAY_BASE_RATE);
   const pausedRef = useRef(false);
@@ -33,6 +34,20 @@ export default function Hero() {
   const [coldStart, setColdStart] = useState<number | null>(null);
   const [log, setLog] = useState<LogLine[]>([]);
   const seenFills = useRef(new Set<number>());
+  // offscreen → stop the WebGL loop, the 2D loop and the HUD ticker entirely
+  const sectionRef = useRef<HTMLElement>(null);
+  const [onScreen, setOnScreen] = useState(true);
+  const onScreenRef = useRef(true);
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([e]) => {
+      onScreenRef.current = e.isIntersecting;
+      setOnScreen(e.isIntersecting);
+    });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
   const [stats, setStats] = useState({
     msgs: 0,
     rate: 0,
@@ -60,10 +75,19 @@ export default function Hero() {
     } catch {
       gl = false;
     }
-    const setup = window.setTimeout(() => {
-      setMode(wide && gl && !reduced ? "3d" : "2d");
+    // ≤2 cores or ≤2 GB: the 2D tape, no WebGL at all
+    const nav = navigator as Navigator & { deviceMemory?: number };
+    const weak = (nav.hardwareConcurrency ?? 8) <= 2 || (nav.deviceMemory ?? 8) <= 2;
+    const go = () => {
+      setMode(wide && gl && !reduced && !weak ? "3d" : "2d");
       setColdStart(Math.round(performance.now()));
-    }, 0);
+    };
+    // let the copy paint first; the three.js chunk downloads when the main thread is idle
+    if (typeof window.requestIdleCallback === "function") {
+      const id = window.requestIdleCallback(go, { timeout: 1200 });
+      return () => window.cancelIdleCallback(id);
+    }
+    const setup = window.setTimeout(go, 200);
     return () => window.clearTimeout(setup);
   }, []);
 
@@ -96,6 +120,7 @@ export default function Hero() {
   /* HUD stats loop — 5Hz, cheap */
   useEffect(() => {
     const id = setInterval(() => {
+      if (!onScreenRef.current) return;
       const totalSec = 9.5 * 3600 + tape.simTime / 1000;
       const h = Math.floor(totalSec / 3600) % 24;
       const m = Math.floor((totalSec % 3600) / 60);
@@ -113,11 +138,24 @@ export default function Hero() {
           seenFills.current.add(p.id);
           const waited = (((p.filledAt ?? 0) - p.placedAt) / 1000).toFixed(1);
           pushLog(`FILL  #${p.id} @ $${tickToPrice(p.tick)} · waited ${waited}s`, "fill");
+          blip(990);
         }
       }
     }, 200);
     return () => clearInterval(id);
   }, [tape, pushLog, topOfBook]);
+
+  /* real upstream merges print on the tape as fills — one every ~9s */
+  useEffect(() => {
+    if (!merges.length) return;
+    let i = 0;
+    const id = setInterval(() => {
+      if (!onScreenRef.current) return;
+      pushLog(`MERGE ${merges[i++ % merges.length]} · filled upstream`, "merge");
+      blip(1320, 0.09);
+    }, 9000);
+    return () => clearInterval(id);
+  }, [merges, pushLog]);
 
   const onPick = useCallback(
     (side: Side, tick: number) => {
@@ -134,7 +172,7 @@ export default function Hero() {
   const budgetPct = ((stats.rate / ENGINE_BUDGET) * 100).toFixed(4);
 
   return (
-    <section className="relative h-[100svh] min-h-[640px] overflow-hidden" id="top">
+    <section ref={sectionRef} className="relative h-[100svh] min-h-[640px] overflow-hidden" id="top">
       {/* scene */}
       <div className="absolute inset-0 cursor-crosshair">
         {mode === "3d" && (
@@ -145,9 +183,10 @@ export default function Hero() {
             onHover={setHover}
             onPick={onPick}
             quality="high"
+            active={onScreen}
           />
         )}
-        {mode === "2d" && <TapeMobile tape={tape} speedRef={speedRef} paused={pausedRef} />}
+        {mode === "2d" && <TapeMobile tape={tape} speedRef={speedRef} paused={pausedRef} active={onScreenRef} />}
       </div>
       <div className="pointer-events-none absolute inset-0 vignette" />
       {/* scrim: the copy must read no matter what the tape is doing */}
@@ -192,6 +231,7 @@ export default function Hero() {
         <p className="mt-6 max-w-[58ch] text-[15px] leading-relaxed text-dim md:text-base">
           I build the invisible machinery that has to be fast — and measure every claim.{" "}
           <span className="text-bone">C++</span> where nanoseconds matter ·{" "}
+          <span className="text-bone">merged upstream</span> into ClickHouse, Boost &amp; OpenCV ·{" "}
           <span className="text-bone">distributed CI</span> shipped for GSoC ·{" "}
           <span className="text-bone">AI agent fleets</span> under verification harnesses ·{" "}
           <span className="text-bone">Candidate Master</span> on Codeforces ·{" "}
@@ -200,7 +240,7 @@ export default function Hero() {
         <div className="pointer-events-auto mt-8 flex flex-wrap items-center gap-5 font-mono text-[13px]">
           <a
             href="#competitive"
-            className="border border-line-2 bg-panel/70 px-4 py-2.5 text-signal backdrop-blur transition-colors hover:border-signal hover:bg-signal/10"
+            className="border border-line-2 bg-panel/90 px-4 py-2.5 text-signal transition-colors hover:border-signal hover:bg-signal/10"
           >
             follow the trajectory ↓
           </a>
@@ -222,11 +262,11 @@ export default function Hero() {
       {/* ── throttle + log: bottom right ── */}
       <div className="pointer-events-auto absolute right-5 bottom-16 hidden w-[300px] flex-col gap-2 font-mono text-[11px] text-dim md:flex md:right-7">
         {log.map((l) => (
-          <div key={l.id} className={`animate-tick ${l.tone === "fill" ? "text-amber" : "text-signal-dim"}`}>
+          <div key={l.id} className={`animate-tick ${l.tone === "fill" ? "text-amber" : l.tone === "merge" ? "text-bid" : "text-signal-dim"}`}>
             {l.text}
           </div>
         ))}
-        <div className="mt-1 border border-line bg-panel/70 p-3 backdrop-blur">
+        <div className="mt-1 border border-line bg-panel/90 p-3">
           <div className="mb-2 flex items-center justify-between">
             <span className="hud-label">replay throttle</span>
             <span className="text-bone">×{speed < 10 ? speed.toFixed(1) : Math.round(speed)}</span>
@@ -289,7 +329,7 @@ export default function Hero() {
       {/* ── hover tooltip ── */}
       {hover && (
         <div
-          className="pointer-events-none fixed z-50 border border-line-2 bg-panel/90 px-3 py-2 font-mono text-[11px] backdrop-blur"
+          className="pointer-events-none fixed z-50 border border-line-2 bg-panel/95 px-3 py-2 font-mono text-[11px]"
           style={{ left: hover.x + 16, top: hover.y - 8 }}
         >
           <div className={hover.side === 0 ? "text-bid" : "text-ask"}>

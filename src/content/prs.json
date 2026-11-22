@@ -19,10 +19,12 @@
     { "title": "Web · samples", "repo": "CCExtractor/sample-platform", "number": 1201, "url": "https://github.com/CCExtractor/sample-platform/pull/1201" },
     { "title": "Web · admin", "repo": "CCExtractor/sample-platform", "number": 1202, "url": "https://github.com/CCExtractor/sample-platform/pull/1202" },
     { "title": "Web · shell", "repo": "CCExtractor/sample-platform", "number": 1203, "url": "https://github.com/CCExtractor/sample-platform/pull/1203" },
-    { "title": "Web · deploy", "repo": "CCExtractor/sample-platform", "number": 1204, "url": "https://github.com/CCExtractor/sample-platform/pull/1204" }
+    { "title": "Web · deploy", "repo": "CCExtractor/sample-platform", "number": 1204, "url": "https://github.com/CCExtractor/sample-platform/pull/1204" },
+    { "title": "Web · basepath", "repo": "CCExtractor/sample-platform", "number": 1215, "url": "https://github.com/CCExtractor/sample-platform/pull/1215" },
+    { "title": "Web · test health", "repo": "CCExtractor/sample-platform", "number": 1246, "url": "https://github.com/CCExtractor/sample-platform/pull/1246" }
   ],
   "stack": [
-    "19 merged PRs: a 9-PR REST API (auth, RBAC, OpenAPI, artifacts) and a 9-PR web console on top of it",
+    "21 merged PRs: a 9-PR REST API (auth, RBAC, OpenAPI, artifacts) and an 11-PR web console on top of it",
     "SonarQube clean on every merged change",
     "Qualification-phase security review: rate-limit bypasses and IP-spoofing vectors found and reported"
   ]

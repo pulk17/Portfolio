@@ -68,7 +68,7 @@ const NOTES = [
 export default function Pitchfork() {
   return (
     <Chapter
-      hex="0x05"
+      hex="0x06"
       name="c++ · low latency"
       title="PitchFork — a market engine measured in nanoseconds."
       signature="[[nodiscard]] auto pitchfork() -> order_book;"

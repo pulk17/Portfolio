@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { AnimatePresence, motion, useMotionValue, useSpring, useTransform } from "framer-motion";
+import { AnimatePresence, motion, useInView, useMotionValue, useSpring, useTransform } from "framer-motion";
 
 /**
  * THE UNIVERSE MAP — hover (or tap) a discipline and it expands into its
@@ -36,6 +36,14 @@ const UNIVERSES: Universe[] = [
     t3: ["strict aliasing", "placement new", "EBO", "[[likely]] hints", "PMR arenas", "coroutines", "ODR", "ABI stability", "sanitizers", "devirtualization", "structured bindings", "ADL", "type erasure", "SBO", "header hygiene", "perf annotations"],
   },
   {
+    key: "upstream",
+    name: "geo · databases",
+    thesis: "learned under upstream review — ClickHouse, Boost, the STL",
+    t1: ["geodesics (Karney)", "WGS84 spheroid", "undefined behaviour", "cross-arch CI", "independent oracles", "ClickHouse functions"],
+    t2: ["Newton's method", "floating-point edge cases", "UBSan", "OGC geometry types", "columnar execution", "library conformance tests", "Boost.Geometry", "bit-identical refactors", "numerical stability"],
+    t3: ["auxiliary sphere", "reduced length", "antipodal points", "Vincenty's formulae", "PostGIS compatibility", "WKT / GeoJSON", "rotating calipers", "async inserts", "LWG issues", "uses-allocator construction", "Intel IPP", "AArch64 saturation", "fmod sign rules"],
+  },
+  {
     key: "systems",
     name: "systems / linux",
     thesis: "the machine underneath — where the nanoseconds actually live",
@@ -56,7 +64,7 @@ const UNIVERSES: Universe[] = [
     name: "distributed",
     thesis: "CI that survives dead workers and bad days",
     t1: ["idempotent jobs", "queues & retries", "artifact pipelines", "fan-out / fan-in", "reproducible runs"],
-    t2: ["backpressure", "exponential backoff", "health checks", "at-least-once delivery", "webhook security", "object-storage layout", "rate limiting", "graceful drain", "structured logging"],
+    t2: ["ATS scrapers", "Web Push (RFC 8291)", "backpressure", "exponential backoff", "health checks", "at-least-once delivery", "webhook security", "object-storage layout", "rate limiting", "graceful drain", "structured logging"],
     t3: ["clock skew", "outbox pattern", "split brain", "poison messages", "dead-letter queues", "blue-green cutovers", "idempotency keys", "circuit breakers", "thundering herd", "leader election", "exactly-once myths", "saga pattern"],
   },
   {
@@ -111,6 +119,17 @@ const INFO: Record<string, Info> = {
   SBO: { what: "Small-buffer optimization: short strings and small callables live inline, skipping the heap entirely." },
   "header hygiene": { what: "Keeping compile times sane in template-heavy code — includes minimal, definitions where they belong." },
   "perf annotations": { what: "Source-level markers so profiler output maps to the code you actually wrote." },
+
+  /* ── geo · databases ── */
+  "geodesics (Karney)": { what: "The shortest path between two points on an ellipsoid, solved Karney's way, which converges even where older methods give up.", used: "ClickHouse's lengthSpheroid is built on it; fixing it on ARM took two Boost patches.", read: "Karney, 'Algorithms for geodesics' (2013) · GeographicLib docs" },
+  "WGS84 spheroid": { what: "The squashed-ball model of Earth that GPS uses. On long routes, sphere and spheroid answers differ by kilometres.", used: "the globe in the upstream chapter compares the two live." },
+  "undefined behaviour": { what: "Code that C++ gives no meaning to. It can pass every test on one CPU and fail on the next.", used: "a negative double cast to unsigned in Boost: correct on x86 by luck, 175 km wrong on Graviton." },
+  "cross-arch CI": { what: "Running tests on more than one CPU architecture, because x86 hides some bugs that ARM exposes.", used: "ClickHouse's Graviton fast test caught the Boost bug that x86 CI never could." },
+  "independent oracles": { what: "Checking a library against a second implementation that shares none of its code. When they disagree, one of them has a bug.", used: "a separate bisection geodesic solver found Boost's NaN bug: 186,902 NaNs in 9.6M segments." },
+  "ClickHouse functions": { what: "Adding SQL functions to a columnar database used at massive scale, with the docs, tests and CI that requires.", used: "lengthCartesian/Spherical/Spheroid, polygon functions, regex group names, GeoJSON (in review)." },
+  "Newton's method": { what: "Finding a root by following the slope. It converges fast, but only if the derivative is actually computed.", used: "Boost's Karney inverse had a derivative that was always zero, so Newton never ran. Fixed: ~4× faster." },
+  "library conformance tests": { what: "Tests that pin a standard library to the exact wording of the C++ standard.", used: "microsoft/STL tests for LWG-4267 (uses-allocator construction for tuples of references)." },
+  "bit-identical refactors": { what: "Proving a fix changes nothing it shouldn't, by comparing raw output bits across millions of inputs.", used: "the sin_cos_degrees fix: 4.17M angles bit-identical on x86." },
 
   /* ── systems ── */
   "mmap & page cache": { what: "Mapping a file straight into memory and letting the kernel's cache do the reading — often faster than 'fast' async IO.", used: "how PitchFork ingests 20 GB of tape; it beat io_uring on this workload and the loss is published.", read: "OSTEP, ch. on virtual memory" },
@@ -266,6 +285,8 @@ export default function SkillUniverse() {
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
   const hoverTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
+  const inView = useInView(stageRef);
   useEffect(() => () => { if (hoverTimer.current) clearTimeout(hoverTimer.current); }, []);
 
   /* zero-gravity tilt: motion values + springs — no re-renders, no snapping.
@@ -366,7 +387,8 @@ export default function SkillUniverse() {
 
       {/* the universe */}
       <div
-        className="relative mt-6 h-[460px] overflow-hidden border border-line bg-panel/20 md:h-[580px]"
+        ref={stageRef}
+        className={`relative mt-6 h-[460px] overflow-hidden border border-line bg-panel/20 md:h-[580px] ${inView ? "" : "anim-paused"}`}
         style={{ perspective: 1100 }}
         onPointerMove={(e) => {
           const rect = e.currentTarget.getBoundingClientRect();

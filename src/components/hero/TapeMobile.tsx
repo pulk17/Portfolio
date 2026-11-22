@@ -11,10 +11,12 @@ export default function TapeMobile({
   tape,
   speedRef,
   paused,
+  active,
 }: {
   tape: Tape;
   speedRef: React.RefObject<number>;
   paused: React.RefObject<boolean>;
+  active: React.RefObject<boolean>;
 }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
@@ -42,6 +44,10 @@ export default function TapeMobile({
     const draw = (now: number) => {
       const dt = Math.min((now - last) / 1000, 0.1);
       last = now;
+      if (!active.current) {
+        raf = requestAnimationFrame(draw);
+        return;
+      }
       if (!paused.current) {
         const events = tape.step(Math.min(dt * 1000 * (speedRef.current ?? 1), 900_000));
         for (const e of events) {
@@ -94,7 +100,7 @@ export default function TapeMobile({
       cancelAnimationFrame(raf);
       window.removeEventListener("resize", resize);
     };
-  }, [tape, speedRef, paused]);
+  }, [tape, speedRef, paused, active]);
 
   return <canvas ref={canvasRef} className="absolute inset-0 h-full w-full" aria-hidden />;
 }

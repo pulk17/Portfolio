@@ -1,70 +1,45 @@
 "use client";
 
 /**
- * Animated film-grain overlay. Ported from react-bits (DavidHDev/react-bits,
- * MIT) — Noise — with a smaller pattern buffer (512² vs 1024²), a slower
- * refresh, a document.hidden pause, and a static frame under reduced motion,
- * so it stays invisible on the profiler next to the WebGL hero.
+ * Film-grain overlay (after react-bits Noise, MIT). The grain tile is
+ * generated ONCE into a data URL; the "flicker" is a stepped CSS transform
+ * jumping the oversized layer around, which runs on the compositor — no
+ * per-frame Math.random, no putImageData, no main-thread work at all.
  */
 
 import { useEffect, useRef } from "react";
 
-export default function Noise({
-  patternRefreshInterval = 3,
-  patternAlpha = 11,
-}: {
-  patternRefreshInterval?: number;
-  patternAlpha?: number;
-}) {
-  const grainRef = useRef<HTMLCanvasElement | null>(null);
+export default function Noise({ patternAlpha = 11 }: { patternAlpha?: number }) {
+  const layer = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const canvas = grainRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext("2d", { alpha: true });
+    const SIZE = 160;
+    const c = document.createElement("canvas");
+    c.width = c.height = SIZE;
+    const ctx = c.getContext("2d");
     if (!ctx) return;
-
-    const SIZE = 512;
-    canvas.width = SIZE;
-    canvas.height = SIZE;
-
-    let frame = 0;
-    let raf = 0;
-
-    const drawGrain = () => {
-      const imageData = ctx.createImageData(SIZE, SIZE);
-      const data = imageData.data;
-      for (let i = 0; i < data.length; i += 4) {
-        const v = Math.random() * 255;
-        data[i] = v;
-        data[i + 1] = v;
-        data[i + 2] = v;
-        data[i + 3] = patternAlpha;
-      }
-      ctx.putImageData(imageData, 0, 0);
-    };
-
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduced) {
-      drawGrain();
-      return;
+    const img = ctx.createImageData(SIZE, SIZE);
+    const d = img.data;
+    for (let i = 0; i < d.length; i += 4) {
+      d[i] = d[i + 1] = d[i + 2] = Math.random() * 255;
+      d[i + 3] = patternAlpha;
     }
-
-    const loop = () => {
-      if (!document.hidden && frame % patternRefreshInterval === 0) drawGrain();
-      frame++;
-      raf = window.requestAnimationFrame(loop);
-    };
-    loop();
-    return () => window.cancelAnimationFrame(raf);
-  }, [patternRefreshInterval, patternAlpha]);
+    ctx.putImageData(img, 0, 0);
+    if (layer.current) layer.current.style.backgroundImage = `url(${c.toDataURL()})`;
+  }, [patternAlpha]);
 
   return (
-    <canvas
-      ref={grainRef}
-      aria-hidden
-      className="pointer-events-none fixed inset-0 z-[60] h-full w-full"
-      style={{ imageRendering: "pixelated" }}
-    />
+    <div aria-hidden className="pointer-events-none fixed inset-0 z-[60] overflow-hidden">
+      <div
+        ref={layer}
+        className="absolute -inset-[160px]"
+        style={{
+          backgroundSize: "480px 480px", // 3x upscale ≈ the old 512→viewport grain size
+          imageRendering: "pixelated",
+          animation: "grain 0.4s steps(1) infinite",
+          willChange: "transform",
+        }}
+      />
+    </div>
   );
 }

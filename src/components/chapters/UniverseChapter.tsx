@@ -5,7 +5,7 @@ import SkillUniverse from "./SkillUniverse";
 export default function UniverseChapter() {
   return (
     <Chapter
-      hex="0x06"
+      hex="0x07"
       name="the universe map"
       title="How deep does each discipline actually go?"
       signature="static_assert(depth_of(skill) > resume_bullet);"

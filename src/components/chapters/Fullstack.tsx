@@ -49,7 +49,11 @@ export default function Fullstack() {
       </Reveal>
       <div className="grid gap-px bg-line sm:grid-cols-2">
         {data.projects.map((p, i) => (
-          <Reveal key={p.name} delay={i * 0.06} className="h-full">
+          <Reveal
+            key={p.name}
+            delay={i * 0.06}
+            className={`h-full ${i === data.projects.length - 1 && data.projects.length % 2 ? "sm:col-span-2" : ""}`}
+          >
             <SpotlightCard className="h-full">
               <a
                 href={p.url}

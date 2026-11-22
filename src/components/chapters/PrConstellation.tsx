@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { motion } from "framer-motion";
+import { useEffect, useRef, useState } from "react";
+import { motion, useInView } from "framer-motion";
 import prs from "@/content/prs.json";
 
 /**
@@ -53,11 +53,12 @@ export default function PrConstellation() {
   const [hot, setHot] = useState<string | null>(null);
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
+  const boxRef = useRef<HTMLDivElement>(null);
+  const inView = useInView(boxRef);
 
   // center each column vertically on the core
   const colY = (i: number, n: number) => coreY + (i - (n - 1) / 2) * ROW;
 
-  if (!mounted) return <div style={{ height: H * 0.6 }} aria-hidden />;
 
   const side = (list: Pr[], left: boolean, n: number, offset: number) =>
     list.map((pr, i) => {
@@ -114,8 +115,8 @@ export default function PrConstellation() {
   const reservedY = colY(web.length, web.length + 1);
 
   return (
-    <div className="relative overflow-x-auto">
-      <svg
+    <div ref={boxRef} className={`relative overflow-x-auto ${inView ? "" : "anim-paused"}`}>
+      {!mounted ? <div style={{ height: H * 0.6 }} aria-hidden /> : <svg
         viewBox={`0 0 ${W} ${H}`}
         className="w-full min-w-[720px]"
         role="img"
@@ -189,7 +190,7 @@ export default function PrConstellation() {
         <text x={CORE_X} y={prodY + 30} textAnchor="middle" fontSize="10.5" fill="#3fdc97" fontFamily="var(--font-jbmono), monospace">
           production
         </text>
-      </svg>
+      </svg>}
     </div>
   );
 }

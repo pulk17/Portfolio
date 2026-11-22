@@ -189,6 +189,20 @@ body {
   opacity: 1;
 }
 
+/* offscreen sections freeze their infinite CSS animations */
+.anim-paused * {
+  animation-play-state: paused !important;
+}
+
+/* film grain: jump the tile to a new offset each step (compositor-only) */
+@keyframes grain {
+  0%, 100% { transform: translate(0, 0); }
+  20% { transform: translate(-61px, 37px); }
+  40% { transform: translate(83px, -112px); }
+  60% { transform: translate(-129px, -44px); }
+  80% { transform: translate(52px, 98px); }
+}
+
 /* same drift without the centering offset — safe on SVG groups */
 @keyframes drift {
   0%, 100% { transform: translate(0px, 0px); }

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ViewTransition } from "react";
 import type { Metadata } from "next";
 import { listNotes } from "@/lib/notes";
 
@@ -31,7 +32,9 @@ export default function NotesPage() {
           >
             <div className="flex flex-wrap items-baseline justify-between gap-3">
               <span className="text-xl font-medium tracking-tight group-hover:text-signal" style={{ fontFamily: "var(--font-display)" }}>
-                {n.title}
+                <ViewTransition name={`note-${n.slug}`}>
+                  <span>{n.title}</span>
+                </ViewTransition>
               </span>
               <span className="font-mono text-[10px] tracking-widest text-amber uppercase">{n.status}</span>
             </div>

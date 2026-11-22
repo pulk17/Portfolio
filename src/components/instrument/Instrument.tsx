@@ -1,10 +1,11 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import Terminal from "./Terminal";
 import Palette from "./Palette";
 import LiveFrames from "@/components/colophon/LiveFrames";
+import { setSound, soundOn, subscribeSound } from "@/lib/sound";
 
 const KONAMI = [
   "ArrowUp", "ArrowUp", "ArrowDown", "ArrowDown",
@@ -31,6 +32,7 @@ export default function Instrument() {
   const konamiIdx = useRef(0);
   const typed = useRef("");
   const router = useRouter();
+  const sound = useSyncExternalStore(subscribeSound, soundOn, () => false);
   const pathname = usePathname();
 
   useEffect(() => {
@@ -114,6 +116,17 @@ export default function Instrument() {
 
   return (
     <>
+      {/* opt-in sound — off by default, remembered per visitor */}
+      <button
+        type="button"
+        onClick={() => setSound(!sound)}
+        aria-pressed={sound}
+        aria-label={sound ? "Turn sound off" : "Turn sound on"}
+        className="fixed right-4 bottom-4 z-[80] border border-line bg-void/80 px-2.5 py-1.5 font-mono text-[10px] tracking-widest text-graphite uppercase transition-colors hover:border-line-2 hover:text-dim"
+      >
+        {sound ? "♪ sound on" : "♪ off"}
+      </button>
+
       {palette && <Palette onClose={() => setPalette(false)} go={go} />}
       {terminal && <Terminal onClose={() => setTerminal(false)} go={go} />}
 

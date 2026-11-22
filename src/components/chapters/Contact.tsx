@@ -91,7 +91,7 @@ export default function Contact() {
       className="border-t rule px-5 py-24 md:px-[8vw] md:py-32"
     >
       <Reveal>
-        <div className="hud-label mb-6">0x07 · now — the line is still drawing</div>
+        <div className="hud-label mb-6">0x08 · now — the line is still drawing</div>
         <h2
           className="flex max-w-[18ch] flex-wrap gap-x-[0.28em] text-[clamp(2rem,5.4vw,4.2rem)] leading-[1.05] font-semibold tracking-tight"
           style={{ fontFamily: "var(--font-display)" }}

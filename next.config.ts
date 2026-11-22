@@ -1,7 +1,9 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  experimental: {
+    viewTransition: true, // lab-note titles morph list → page
+  },
 };
 
 export default nextConfig;

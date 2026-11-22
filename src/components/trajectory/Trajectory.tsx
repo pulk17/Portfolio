@@ -27,10 +27,14 @@ const EVENTS: Ev[] = [
   { id: "production", v: 0.48, short: "open source", stamp: "gsoc · trusted with production" },
   { id: "projects", v: 0.58, short: "shipped work", stamp: "projects · out the door" },
   { id: "agents", v: 0.7, short: "agent fleets", stamp: "agents · held to proof" },
+  { id: "upstream", v: 0.8, short: "upstream c++", stamp: "upstream · clickhouse, stl" },
   { id: "pitchfork", v: 0.88, short: "nanoseconds", stamp: "pitchfork · 8.91M msg/s" },
   { id: "universe", v: 0.94, short: "the universe", stamp: "the universe map" },
   { id: "contact", v: 1.0, short: "now", stamp: "now · still compounding" },
 ];
+
+/** px width of the drawn strip: x ≤ ~140 + stamps (~200) + tendrils (~150) */
+const GUTTER = 480;
 
 /** deterministic hash noise for tendrils */
 const wob = (a: number, b: number) => {
@@ -114,6 +118,8 @@ export default function Trajectory() {
     let anchors: (Pt & Ev)[] = [];
     let samples: Pt[] = [];
     let raf = 0;
+    let lastScroll = -1;
+    let lastDraw = 0;
 
     const X0 = 30;
     const xr = () => Math.max(80, Math.min(window.innerWidth * 0.055, 110));
@@ -182,9 +188,15 @@ export default function Trajectory() {
     const draw = (now: number) => {
       raf = requestAnimationFrame(draw);
       if (samples.length < 2) return;
+      // idle (no scroll): the sway is slow, 30fps is indistinguishable
+      if (window.scrollY === lastScroll && now - lastDraw < 32) return;
+      lastScroll = window.scrollY;
+      lastDraw = now;
 
       const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-      const w = window.innerWidth;
+      // the line, stamps and tendrils all live in the left gutter — only
+      // allocate/clear/composite that strip, not the whole viewport
+      const w = Math.min(window.innerWidth, GUTTER);
       const h = window.innerHeight;
       if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
         canvas.width = Math.round(w * dpr);
@@ -352,13 +364,16 @@ export default function Trajectory() {
               ctx.stroke();
             }
             const corePk = 0.5 + 0.5 * Math.sin(now * 0.002);
+            // halo instead of shadowBlur — shadowBlur is a per-frame
+            // gaussian on the CPU in Firefox/Safari canvas
+            ctx.fillStyle = `rgba(143, 232, 255, ${0.12 * fe})`;
+            ctx.beginPath();
+            ctx.arc(a.x, ay, 9 + 7 * fe, 0, Math.PI * 2);
+            ctx.fill();
             ctx.beginPath();
             ctx.arc(a.x, ay, 3.5 + corePk * 1.8 * fe, 0, Math.PI * 2);
             ctx.fillStyle = "#8fe8ff";
-            ctx.shadowColor = "#8fe8ff";
-            ctx.shadowBlur = 6 + 12 * fe;
             ctx.fill();
-            ctx.shadowBlur = 0;
           }
         }
       }
@@ -368,12 +383,13 @@ export default function Trajectory() {
       if (hy > -20 && hy < h + 20 && !reduced) {
         const pulse = 0.5 + 0.5 * Math.sin(now / 420);
         ctx.beginPath();
+        ctx.arc(head.x, hy, 8, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(143, 232, 255, 0.14)";
+        ctx.fill();
+        ctx.beginPath();
         ctx.arc(head.x, hy, 3, 0, Math.PI * 2);
         ctx.fillStyle = "#8fe8ff";
-        ctx.shadowColor = "#8fe8ff";
-        ctx.shadowBlur = 14;
         ctx.fill();
-        ctx.shadowBlur = 0;
         ctx.beginPath();
         ctx.arc(head.x, hy, 7 + pulse * 3, 0, Math.PI * 2);
         ctx.strokeStyle = `rgba(143, 232, 255, ${0.35 - pulse * 0.2})`;
@@ -440,7 +456,8 @@ export default function Trajectory() {
 
   return (
     <>
-      <canvas ref={canvasRef} aria-hidden className="pointer-events-none fixed inset-0 z-[1] h-full w-full" />
+      <canvas ref={canvasRef} aria-hidden className="pointer-events-none fixed top-0 left-0 z-[1] h-full"
+        style={{ width: `min(100vw, ${GUTTER}px)` }} />
       {/* year readout */}
       <div
         ref={stampRef}

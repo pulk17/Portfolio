@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ViewTransition } from "react";
 import { notFound } from "next/navigation";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
@@ -30,7 +31,9 @@ export default async function NotePage({ params }: { params: Promise<{ slug: str
           className="text-3xl font-semibold tracking-tight md:text-[2.6rem] md:leading-tight"
           style={{ fontFamily: "var(--font-display)" }}
         >
-          {note.meta.title}
+          <ViewTransition name={`note-${slug}`}>
+            <span>{note.meta.title}</span>
+          </ViewTransition>
         </h1>
       </div>
       <p className="mt-3 font-mono text-[11px] text-graphite">

@@ -1,9 +1,9 @@
 "use client";
 
 import { Canvas, useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
-import { Grid } from "@react-three/drei";
+import { Grid, PerformanceMonitor } from "@react-three/drei";
 import { Bloom, EffectComposer } from "@react-three/postprocessing";
-import { useMemo, useRef } from "react";
+import { useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { LEVELS, Tape, tickToPrice, type Side } from "@/lib/market";
 
@@ -39,6 +39,7 @@ interface TapeSceneProps {
   onHover: (h: HoverInfo | null) => void;
   onPick: (side: Side, tick: number) => void;
   quality: "high" | "low";
+  active: boolean;
 }
 
 export interface HoverInfo {
@@ -674,15 +675,18 @@ function Rig() {
 /* ── scene root ─────────────────────────────────────────────────── */
 
 export default function TapeScene(props: TapeSceneProps) {
-  const effects = props.quality === "high";
+  // starts high; if sustained fps drops, Bloom and hi-dpi are shed for good
+  const [effects, setEffects] = useState(props.quality === "high");
   const burstsRef = useRef<Burst[]>([]);
   return (
     <Canvas
+      frameloop={props.active ? "always" : "never"}
       dpr={effects ? [1, 1.5] : 1}
       camera={{ position: [LOOK, 2.3, 7.4], fov: 42 }}
       gl={{ antialias: false, powerPreference: "high-performance" }}
       style={{ position: "absolute", inset: 0 }}
     >
+      <PerformanceMonitor onDecline={() => setEffects(false)} />
       <color attach="background" args={["#060809"]} />
       <fog attach="fog" args={["#060809", 9, 19]} />
       <Rig />
